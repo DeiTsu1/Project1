@@ -10,6 +10,7 @@ dependencies = [
     "pydantic>=2.14.1",
     "pydantic-settings>=2.16.0",
     "ruff>=0.17.3",
+    "sqlalchemy[aiosqlite]>=2.1.9",
     "uvicorn>=0.54.0",
 ]
 

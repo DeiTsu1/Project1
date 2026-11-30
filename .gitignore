@@ -1,3 +1,5 @@
+project1.db
+
 # Виртуальное окружение (uv / venv)
 .venv/
 __pycache__/

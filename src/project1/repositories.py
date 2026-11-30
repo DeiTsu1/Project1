@@ -1,32 +1,38 @@
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from project1.models import Pet, User
 
 
 class UserRepository:
-    def __init__(self):
-        self.__last__id = 0
-        self.__table = dict[int, User]()
+    def __init__(self): ...
 
-    async def save(self,user: User):
-        self.__last__id += 1
-        user.id = self.__last__id
-        self.__table[user.id] = user
-    
-    async def get_by_id(self, id: int) -> User|None :
-        return self.__table.get(id)
-    
-    async def get_all(self) -> list[User]:
-        return list(self.__table.values())
+    async def save(self, user: User, session: AsyncSession):
+        session.add(user)
+        await session.commit()
+
+    async def get_by_id(self, id: int, session: AsyncSession) -> User | None:
+        return await session.get(User, id)
+
+    async def get_all(self, session: AsyncSession) -> list[User]:
+        q = select(User).order_by(User.id)
+        s = await session.execute(q)
+        return list(s.scalars().all())
+
 
 class PetRepository:
-    def __init__(self):
-        self._pets: dict[int, Pet] = {}
+    def __init__(self): ...
 
-    async def save(self, pet: Pet) -> Pet:
-        self._pets[pet.id] = pet
-        return pet
+    async def save(self, pet: Pet, session: AsyncSession):
+        session.add(pet)
+        await session.flush()
+        await session.refresh(pet)
+        await session.commit()
 
-    async def get_all(self) -> list[Pet]:
-        return list(self._pets.values())
+    async def get_by_id(self, id: int, session: AsyncSession) -> Pet | None:
+        return await session.get(Pet, id)
 
-    async def get_by_id(self, pet_id: int) -> Pet | None:
-        return self._pets.get(pet_id)
+    async def get_all(self, session: AsyncSession) -> list[Pet]:
+        q = select(Pet).order_by(Pet.id)
+        s = await session.execute(q)
+        return list(s.scalars().all())
