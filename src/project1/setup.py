@@ -4,7 +4,7 @@ from fastapi import FastAPI
 
 from project1.repositories import PetRepository, UserRepository
 from project1.router import router
-from project1.services import PetService, UserService
+from project1.services import ArticleService, PetService, UserService
 
 
 @asynccontextmanager
@@ -27,7 +27,10 @@ user_repository = UserRepository()
 app.state.user_service = UserService(user_repository)
 
 pet_repository = PetRepository()
-app.state.pet_service = PetService(pet_repository)
+app.state.pet_service = PetService(pet_repository, user_repository)
+
+
+app.state.article_service = ArticleService(user_repository)
 
 
 app.include_router(router)

@@ -11,6 +11,11 @@ class UserRepository:
         session.add(user)
         await session.commit()
 
+    async def exists_by_id(self, id: int, session: AsyncSession):
+        q = select(select(User).where(User.id == id).exists())
+
+        s = await session.execute(q)
+        return s.scalar_one()
     async def get_by_id(self, id: int, session: AsyncSession) -> User | None:
         return await session.get(User, id)
 
@@ -18,7 +23,6 @@ class UserRepository:
         q = select(User).order_by(User.id)
         s = await session.execute(q)
         return list(s.scalars().all())
-
 
 class PetRepository:
     def __init__(self): ...
@@ -34,5 +38,10 @@ class PetRepository:
 
     async def get_all(self, session: AsyncSession) -> list[Pet]:
         q = select(Pet).order_by(Pet.id)
+        s = await session.execute(q)
+        return list(s.scalars().all())
+
+    async def get_by_owner_id(self, owner_id: int, session: AsyncSession) -> list[Pet]:
+        q = select(Pet).where(Pet.owner_id == owner_id)
         s = await session.execute(q)
         return list(s.scalars().all())
